@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Rekap Penilaian ICAI</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+    background:#F5F7FB;
+}
+
+.sidebar{
+    width:250px;
+    height:100vh;
+    background:#1E5EFF;
+    position:fixed;
+    left:0;
+    top:0;
+    color:white;
+    padding:20px;
+}
+
+.sidebar a{
+    display:block;
+    color:white;
+    text-decoration:none;
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:5px;
+}
+
+.sidebar a:hover{
+    background:rgba(255,255,255,.2);
+}
+
+.content{
+    margin-left:270px;
+    padding:30px;
+}
+
+.card{
+    border:none;
+    border-radius:15px;
+}
+
+</style>
+
+</head>
+<footer class="text-center mt-5 p-3">
+
+<hr>
+
+<p>
+ICAI (Inter Agency Collaboration Assessment Index)
+<br>
+Pemerintah Kabupaten Sumedang
+<br>
+© 2026
+</p>
+
+</footer>
+
+<body>
+
+<<div class="sidebar">
+
+<h2>ICAI</h2>
+
+<a href="index.html">🏠 Beranda</a>
+<a href="program.html">📂 Program</a>
+<a href="penilaian.html">📝 Penilaian</a>
+<a href="dashboard.html">📊 Dashboard</a>
+<a href="rekap.html">📋 Rekap</a>
+
+</div>
+
+<div class="content">
+
+<h2>Rekap Hasil Penilaian ICAI</h2>
+
+<div class="card shadow-sm mt-3 mb-4">
+
+<div class="card-body">
+
+<h5>Grafik Ranking Instansi</h5>
+
+<canvas id="rankingChart"></canvas>
+
+</div>
+
+</div>
+
+<div class="card shadow-sm">
+
+<div class="card-body">
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+<h5>Daftar Hasil Penilaian</h5>
+
+<button
+class="btn btn-danger"
+onclick="hapusSemua()">
+
+Hapus Semua Data
+
+</button>
+
+</div>
+
+<table class="table table-striped table-bordered">
+
+<thead class="table-primary">
+
+<tr>
+
+<th>No</th>
+<th>Instansi</th>
+<th>Jabatan</th>
+<th>Skor</th>
+<th>Kategori</th>
+
+</tr>
+
+</thead>
+
+<tbody id="tabelData">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let data =
+JSON.parse(
+localStorage.getItem("semuaHasil")
+) || [];
+
+let isi = "";
+
+data.forEach((item,index)=>{
+
+isi += `
+
+<tr>
+
+<td>${index + 1}</td>
+
+<td>${item.instansi}</td>
+
+<td>${item.jabatan}</td>
+
+<td>${item.skor}</td>
+
+<td>${item.kategori}</td>
+
+</tr>
+
+`;
+
+});
+
+document.getElementById(
+"tabelData"
+).innerHTML = isi;
+
+
+/* =====================
+   GRAFIK
+===================== */
+
+const labels =
+data.map(item => item.instansi);
+
+const skor =
+data.map(item => Number(item.skor));
+
+new Chart(
+document.getElementById("rankingChart"),
+{
+type:"bar",
+data:{
+labels:labels,
+datasets:[{
+label:"Skor ICAI",
+data:skor,
+backgroundColor:"#1E5EFF"
+}]
+},
+options:{
+responsive:true,
+plugins:{
+legend:{
+display:false
+}
+},
+scales:{
+y:{
+beginAtZero:true,
+max:100
+}
+}
+}
+}
+);
+
+
+/* =====================
+   HAPUS DATA
+===================== */
+
+function hapusSemua(){
+
+if(
+confirm(
+"Yakin ingin menghapus semua data?"
+)
+){
+
+localStorage.removeItem(
+"semuaHasil"
+);
+
+location.reload();
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

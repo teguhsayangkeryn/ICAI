@@ -1,0 +1,314 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penilaian ICAI</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+    background:#F5F7FB;
+}
+
+.container-box{
+    max-width:1000px;
+    margin:auto;
+    padding:30px;
+}
+
+.card{
+    border:none;
+    border-radius:15px;
+}
+
+.dimensi{
+    background:#1E5EFF;
+    color:white;
+    padding:12px;
+    border-radius:10px;
+    margin-top:25px;
+}
+
+.opsi{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+</style>
+</head>
+
+<footer class="text-center mt-5 p-3">
+
+<hr>
+
+<p>
+ICAI (Inter Agency Collaboration Assessment Index)
+<br>
+Pemerintah Kabupaten Sumedang
+<br>
+© 2026
+</p>
+
+</footer>
+
+<body>
+
+<div class="container-box">
+
+<div class="card shadow">
+
+<div class="card-body">
+
+<h2>Penilaian Efektivitas Kolaborasi Antar Instansi</h2>
+
+<hr>
+
+<p><b>Instansi :</b> <span id="namaInstansi"></span></p>
+<p><b>Bidang/Jabatan :</b> <span id="namaJabatan"></span></p>
+
+<div class="alert alert-info">
+
+<b>Petunjuk Penilaian</b>
+
+<ul class="mb-0">
+<li>1 = Sangat Tidak Efektif</li>
+<li>2 = Tidak Efektif</li>
+<li>3 = Cukup Efektif</li>
+<li>4 = Efektif</li>
+<li>5 = Sangat Efektif</li>
+</ul>
+
+</div>
+
+<div id="kuesioner"></div>
+
+<button
+class="btn btn-primary mt-4"
+onclick="simpanPenilaian()">
+
+Simpan Penilaian
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+document.getElementById("namaInstansi").innerText =
+localStorage.getItem("instansi") || "-";
+
+document.getElementById("namaJabatan").innerText =
+localStorage.getItem("jabatan") || "-";
+
+const dataKuesioner = {
+
+"Dialog Tatap Muka":[
+"Pertemuan antar instansi dilakukan secara rutin.",
+"Setiap instansi memiliki kesempatan menyampaikan pendapat.",
+"Komunikasi antar instansi berlangsung terbuka.",
+"Pertemuan membantu menyelesaikan permasalahan.",
+"Hasil diskusi dipahami seluruh instansi."
+],
+
+"Pembangunan Kepercayaan":[
+"Instansi lain menjalankan tugas sesuai kesepakatan.",
+"Pendapat dari instansi lain dihargai.",
+"Informasi yang dibagikan dapat dipercaya.",
+"Proses kolaborasi berjalan secara transparan.",
+"Kerja sama dibangun atas dasar saling percaya."
+],
+
+"Komitmen terhadap Proses":[
+"Setiap instansi menunjukkan kesungguhan.",
+"Instansi tetap aktif meskipun ada kendala.",
+"Tanggung jawab dilaksanakan dengan baik.",
+"Partisipasi instansi tergolong tinggi.",
+"Instansi berkomitmen mencapai tujuan bersama."
+],
+
+"Kesamaan Pemahaman":[
+"Tujuan kolaborasi dipahami bersama.",
+"Peran masing-masing instansi jelas.",
+"Manfaat program dipahami seluruh pihak.",
+"Tidak ada perbedaan persepsi yang besar.",
+"Instansi memiliki visi yang sama."
+],
+
+"Hasil Antara":[
+"Kolaborasi menghasilkan capaian awal.",
+"Hasil yang dicapai memberikan manfaat.",
+"Capaian yang diperoleh meningkatkan semangat kerja sama.",
+"Permasalahan mulai berkurang.",
+"Kolaborasi menunjukkan kemajuan positif."
+]
+
+};
+
+let nomor = 1;
+let html = "";
+
+for(let dimensi in dataKuesioner){
+
+html += `
+<div class="dimensi">
+<h5>${dimensi}</h5>
+</div>
+`;
+
+dataKuesioner[dimensi].forEach((soal)=>{
+
+html += `
+
+<div class="mt-3">
+
+<p>
+<b>${nomor}.</b> ${soal}
+</p>
+
+<div class="opsi">
+
+<label>
+<input type="radio" name="q${nomor}" value="1">
+1
+</label>
+
+<label>
+<input type="radio" name="q${nomor}" value="2">
+2
+</label>
+
+<label>
+<input type="radio" name="q${nomor}" value="3">
+3
+</label>
+
+<label>
+<input type="radio" name="q${nomor}" value="4">
+4
+</label>
+
+<label>
+<input type="radio" name="q${nomor}" value="5">
+5
+</label>
+
+</div>
+
+</div>
+
+`;
+
+nomor++;
+
+});
+
+}
+
+document.getElementById("kuesioner").innerHTML =
+html;
+
+function simpanPenilaian(){
+
+let total = 0;
+
+for(let i=1;i<=25;i++){
+
+let jawaban =
+document.querySelector(
+`input[name="q${i}"]:checked`
+);
+
+if(!jawaban){
+
+alert(
+"Semua pertanyaan harus dijawab"
+);
+
+return;
+
+}
+
+total += Number(jawaban.value);
+
+}
+
+let rata = total / 25;
+
+let skor = rata * 20;
+
+let kategori = "";
+
+if(skor <= 20){
+kategori = "Sangat Tidak Efektif";
+}
+else if(skor <= 40){
+kategori = "Tidak Efektif";
+}
+else if(skor <= 60){
+kategori = "Cukup Efektif";
+}
+else if(skor <= 80){
+kategori = "Efektif";
+}
+else{
+kategori = "Sangat Efektif";
+}
+
+const hasil = {
+
+instansi:
+localStorage.getItem("instansi"),
+
+jabatan:
+localStorage.getItem("jabatan"),
+
+skor:
+skor.toFixed(0),
+
+kategori:
+kategori
+
+};
+
+let semuaHasil =
+JSON.parse(localStorage.getItem("semuaHasil")) || [];
+
+semuaHasil.push(hasil);
+
+localStorage.setItem(
+"semuaHasil",
+JSON.stringify(semuaHasil)
+);
+
+window.location.href =
+"dashboard.html";
+
+}
+
+</script>
+<footer class="text-center mt-5 p-3">
+
+<hr>
+
+<p>
+ICAI (Inter Agency Collaboration Assessment Index)
+<br>
+Pemerintah Kabupaten Sumedang
+<br>
+© 2026
+</p>
+
+</footer>
+
+</body>
+</html>
+```
